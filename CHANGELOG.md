@@ -3,6 +3,20 @@
 Notable changes to Violin. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Local TTS provider `voxcpm`** — synthesize with [OpenBMB VoxCPM](https://github.com/OpenBMB/VoxCPM)
+  on your own machine. No TTS API key, no per-character cost, and it works offline once the weights
+  are cached. Opt in with `pip install voxcpm` plus `--config config/voxcpm.yaml`; the default
+  hosted stack and its dependency set are untouched.
+  - A voice is a natural-language Voice Design prompt, so `--voice` accepts either a catalog name
+    or free text. Each job designs the voice once and clones every segment from that clip, so one
+    speaker carries the whole video.
+  - Voice cloning: point `tts.voxcpm.reference_wav` at a clip to clone that voice instead of
+    designing one.
+
 ## [0.1.2] — 2026-09-03
 
 Alongside the model fix, this release ships everything that landed on `main` after 0.1.1 but

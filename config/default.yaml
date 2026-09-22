@@ -10,8 +10,8 @@ models:
     provider: together                       # "together" | "openai"
     model: deepseek-ai/DeepSeek-V4-Pro-0813  # together → deepseek-ai/DeepSeek-V4-Pro-0813 | openai → gpt-5.5
   tts:
-    provider: together                       # "together" | "elevenlabs" | "openai"
-    model: cartesia/sonic-3                  # together → cartesia/sonic-3 | elevenlabs → eleven_v3 | openai → tts-1-hd
+    provider: together                       # "together" | "elevenlabs" | "openai" | "voxcpm" (runs locally)
+    model: cartesia/sonic-3                  # together → cartesia/sonic-3 | elevenlabs → eleven_v3 | openai → tts-1-hd | voxcpm → openbmb/VoxCPM2
   chat:
     provider: together                       # "together" | "openai" — must be vision-capable (sees sampled video frames)
     model: zai-org/GLM-5.3-Flash             # together → zai-org/GLM-5.3-Flash | openai → gpt-5.5
@@ -49,6 +49,24 @@ tts:
   workers: 8                        # parallel TTS API calls. Segments that get 429-throttled automatically fall back to serial, so this is safe even on entry-tier keys (just slower for those).
   tail_silence_ms: 120              # (ms) silence after segments ending in a comma / mid-clause break (keeps speech flowing)
   sentence_tail_silence_ms: 250     # (ms) silence after a sentence-ending mark (period/!?/。！？) — longer to feel natural
+
+  # provider: voxcpm only — local on-device synthesis, no API key.
+  # Needs the model package:  pip install voxcpm  (pulls in torch)
+  # `workers` above does not apply: one local model on one device runs serially.
+  voxcpm:
+    # models.tts.model above takes either a HuggingFace repo id (openbmb/VoxCPM2)
+    # or an absolute path to a downloaded weights directory — useful offline, or
+    # where HuggingFace is slow and you fetched the weights another way.
+    device: null              # null = auto (cuda → mps → cpu); or "cpu" | "mps" | "cuda" | "cuda:0"
+    optimize: true            # torch.compile + warm-up when loading; false = faster cold start, slower synthesis
+    cfg_value: 2.0            # guidance scale — higher follows the voice prompt more strictly
+    inference_timesteps: 10   # sampling steps per segment; more = slower, slightly cleaner
+    normalize: false          # run VoxCPM's text normalizer (numbers, symbols) before synthesis
+    denoise: false            # denoise the reference clip (downloads the ZipEnhancer model on load)
+    # Voice cloning: point this at a clip (ideally 3-10 s, clean speech) to clone
+    # that voice instead of designing one from the --voice description.
+    reference_wav: null
+    reference_text: null      # exact transcript of reference_wav — improves similarity when given
 
 # ── 4. Segment merging (combine Whisper fragments into sentences) ──
 merge:
