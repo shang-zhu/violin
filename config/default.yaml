@@ -54,13 +54,15 @@ tts:
   # Needs the model package:  pip install voxcpm  (pulls in torch)
   # `workers` above does not apply: one local model on one device runs serially.
   voxcpm:
+    # models.tts.model above takes either a HuggingFace repo id (openbmb/VoxCPM2)
+    # or an absolute path to a downloaded weights directory — useful offline, or
+    # where HuggingFace is slow and you fetched the weights another way.
     device: null              # null = auto (cuda → mps → cpu); or "cpu" | "mps" | "cuda" | "cuda:0"
     optimize: true            # torch.compile + warm-up when loading; false = faster cold start, slower synthesis
     cfg_value: 2.0            # guidance scale — higher follows the voice prompt more strictly
     inference_timesteps: 10   # sampling steps per segment; more = slower, slightly cleaner
     normalize: false          # run VoxCPM's text normalizer (numbers, symbols) before synthesis
     denoise: false            # denoise the reference clip (downloads the ZipEnhancer model on load)
-    seed: null                # set an int to make voice design reproducible
     # Voice cloning: point this at a clip (ideally 3-10 s, clean speech) to clone
     # that voice instead of designing one from the --voice description.
     reference_wav: null

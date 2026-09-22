@@ -161,7 +161,7 @@ violin talk.mp4 talk_ja.mp4 --language Japanese --config config/voxcpm.yaml \
 
 Because voice design is random per call, each job designs the voice **once** and then clones every segment from that one clip, so the speaker stays the same across the whole video. To clone a real voice instead, point `tts.voxcpm.reference_wav` at a clean 3–10 s recording (adding `reference_text` with its exact transcript improves similarity).
 
-The first run downloads several GB of weights. A CUDA GPU is strongly recommended; `device: null` auto-detects CUDA → MPS → CPU. `tts.workers` does not apply — one local model synthesizes serially. See the `tts.voxcpm` block in [`config/default.yaml`](https://github.com/shang-zhu/violin/blob/main/config/default.yaml) for every knob.
+The first run downloads several GB of weights; if HuggingFace is slow or unreachable, fetch them however you like and point `models.tts.model` at the directory instead of the repo id. A CUDA GPU is strongly recommended — on an RTX 4090 it synthesizes at roughly 0.36× real time using ~6 GB of VRAM. `device: null` auto-detects CUDA → MPS → CPU. `tts.workers` does not apply — one local model synthesizes serially. See the `tts.voxcpm` block in [`config/default.yaml`](https://github.com/shang-zhu/violin/blob/main/config/default.yaml) for every knob.
 
 ### Production overrides
 

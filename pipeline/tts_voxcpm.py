@@ -111,9 +111,12 @@ def load_model() -> Any:
         if vcfg.get("device"):
             kwargs["device"] = vcfg["device"]
 
-        print(f"      Loading VoxCPM {model_id} locally "
-              f"(device: {vcfg.get('device') or 'auto'}) — "
-              f"the first run downloads weights and can take several minutes…")
+        device = vcfg.get("device") or "auto"
+        if Path(model_id).is_dir():
+            print(f"      Loading VoxCPM from {model_id} (device: {device})…")
+        else:
+            print(f"      Loading VoxCPM {model_id} locally (device: {device}) — "
+                  f"the first run downloads weights and can take several minutes…")
         _model = VoxCPM.from_pretrained(model_id, **kwargs)
         return _model
 
@@ -215,8 +218,6 @@ def _generate(model: Any, text: str, **overrides: Any) -> Any:
         "inference_timesteps": vcfg.get("inference_timesteps", 10),
         "normalize": vcfg.get("normalize", False),
     }
-    if vcfg.get("seed") is not None:
-        params["seed"] = vcfg["seed"]
     params.update(overrides)
     with _generate_lock:
         return model.generate(text=text, **params)

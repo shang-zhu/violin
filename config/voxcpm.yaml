@@ -8,7 +8,7 @@
 models:
   tts:
     provider: voxcpm
-    model: openbmb/VoxCPM2     # any VoxCPM checkpoint on HuggingFace
+    model: openbmb/VoxCPM2     # HF repo id, or an absolute path to a local weights dir
 
 tts:
   voxcpm:
