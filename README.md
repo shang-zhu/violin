@@ -22,7 +22,7 @@ Available as a **CLI**, a **FastAPI web app**, and a **Claude Code skill**.
 - **In-video Q&A** — ask questions about any moment in the dubbed video; answers use nearby subtitles plus sampled frames
 - **Natural-language voice picker** — describe the voice you want, an LLM picks from the catalog
 - **6 style profiles** *(experimental)* — standard / kids / academic / casual / storyteller / news
-- **Pluggable stack** — Together / OpenAI / ElevenLabs interchangeable for every stage, one YAML
+- **Pluggable stack** — Together / OpenAI / ElevenLabs interchangeable for every stage, one YAML — plus local, key-free TTS via VoxCPM
 
 ---
 
@@ -134,14 +134,34 @@ models:
     provider: together                       # together | openai
     model: deepseek-ai/DeepSeek-V4-Pro-0813  # together → deepseek-ai/DeepSeek-V4-Pro-0813 | openai → gpt-5.5
   tts:
-    provider: together                       # together | elevenlabs | openai
-    model: cartesia/sonic-3                  # together → cartesia/sonic-3 | elevenlabs → eleven_v3 | openai → tts-1-hd
+    provider: together                       # together | elevenlabs | openai | voxcpm (local)
+    model: cartesia/sonic-3                  # together → cartesia/sonic-3 | elevenlabs → eleven_v3 | openai → tts-1-hd | voxcpm → openbmb/VoxCPM2
   chat:
     provider: together                       # together | openai — must be vision-capable
     model: zai-org/GLM-5.3-Flash             # together → zai-org/GLM-5.3-Flash | openai → gpt-5.5
 ```
 
 > The `chat` stage is a reasoning model by default, and it spends part of `chat.max_tokens` on thinking before it answers. If you point it at a different model, keep that budget generous (the shipped default is `4096`) — too tight and the API returns an empty answer with `finish_reason: length`.
+
+### Local TTS with VoxCPM (no API key)
+
+`provider: voxcpm` runs [OpenBMB VoxCPM](https://github.com/OpenBMB/VoxCPM) on your own machine instead of calling a hosted API — no TTS key, no per-character cost, and it keeps working offline once the weights are cached. It is an opt-in install because it pulls in torch, which nothing else in Violin needs:
+
+```bash
+pip install voxcpm       # in a uv checkout: uv pip install voxcpm
+violin lecture.mp4 lecture_zh.mp4 --language Chinese --config config/voxcpm.yaml
+```
+
+VoxCPM ships no preset speakers — a voice *is* a natural-language description. So `--voice` takes either a name from the built-in catalog or free text of your own:
+
+```bash
+violin talk.mp4 talk_ja.mp4 --language Japanese --config config/voxcpm.yaml \
+  --voice "an older man with a calm, gravelly voice"
+```
+
+Because voice design is random per call, each job designs the voice **once** and then clones every segment from that one clip, so the speaker stays the same across the whole video. To clone a real voice instead, point `tts.voxcpm.reference_wav` at a clean 3–10 s recording (adding `reference_text` with its exact transcript improves similarity).
+
+The first run downloads several GB of weights. A CUDA GPU is strongly recommended; `device: null` auto-detects CUDA → MPS → CPU. `tts.workers` does not apply — one local model synthesizes serially. See the `tts.voxcpm` block in [`config/default.yaml`](https://github.com/shang-zhu/violin/blob/main/config/default.yaml) for every knob.
 
 ### Production overrides
 
@@ -156,7 +176,7 @@ A starter `config/prod.yaml` is included for public deployments. It adds upload 
 | `ELEVENLABS_API_KEY` | TTS uses `provider: elevenlabs` | ElevenLabs API key |
 | `CORS_ORIGINS` | Optional | Comma-separated allowed origins (default: `*`) |
 
-> You only need keys for the providers you actually pick. Pure-OpenAI deployments (all stages on `openai`) work too — `OPENAI_API_KEY` alone is enough. Same idea for ElevenLabs.
+> You only need keys for the providers you actually pick. Pure-OpenAI deployments (all stages on `openai`) work too — `OPENAI_API_KEY` alone is enough. Same idea for ElevenLabs. TTS on `provider: voxcpm` needs no key at all — the model runs locally.
 
 ---
 
@@ -251,7 +271,7 @@ Job data lives under `jobs/{id}/`. Set `api.job_ttl_hours` to auto-delete jobs o
 
 ## 🌍 Supported languages
 
-Violin supports **33 target languages**. The 16 below ship with handpicked native-speaker voices for each provider; the rest fall back to the English voice catalog (which is multilingual under both Cartesia Sonic 3 and ElevenLabs `eleven_v3`).
+Violin supports **33 target languages**. The 16 below ship with handpicked native-speaker voices for each provider; the rest fall back to the English voice catalog (which is multilingual under both Cartesia Sonic 3 and ElevenLabs `eleven_v3`). `provider: voxcpm` has no per-language catalog — one multilingual voice set covers every language it supports.
 
 Ordered by native-speaker population.
 
@@ -298,4 +318,4 @@ This is a personal open-source project, not a Together AI product. Users are res
 
 ## 🙏 Acknowledgements
 
-Built on top of [Together AI](https://together.ai), [Whisper](https://github.com/openai/whisper), [Cartesia Sonic 3](https://cartesia.ai), [ElevenLabs](https://elevenlabs.io), [FastAPI](https://fastapi.tiangolo.com/), and [ffmpeg](https://ffmpeg.org).
+Built on top of [Together AI](https://together.ai), [Whisper](https://github.com/openai/whisper), [Cartesia Sonic 3](https://cartesia.ai), [ElevenLabs](https://elevenlabs.io), [VoxCPM](https://github.com/OpenBMB/VoxCPM), [FastAPI](https://fastapi.tiangolo.com/), and [ffmpeg](https://ffmpeg.org).

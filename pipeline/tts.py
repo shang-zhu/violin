@@ -1,4 +1,4 @@
-"""TTS public dispatcher — picks Cartesia, ElevenLabs, or OpenAI based on config."""
+"""TTS public dispatcher — picks Cartesia, ElevenLabs, OpenAI, or local VoxCPM based on config."""
 
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ def _backend(provider: str | None = None):
         from . import tts_elevenlabs as _imp
     elif p == "openai":
         from . import tts_openai as _imp
+    elif p == "voxcpm":
+        from . import tts_voxcpm as _imp
     else:
         from . import tts_together as _imp
     return _imp
@@ -57,6 +59,12 @@ def _make_client(
     openai_api_key: str | None = None,
 ):
     """Build the right SDK client for the active provider, honoring caller-supplied API keys."""
+    if provider == "voxcpm":
+        # Local model — no API key involved. The loaded model *is* the client;
+        # the backend caches it so repeated jobs don't reload the weights.
+        from . import tts_voxcpm
+        return tts_voxcpm.load_model()
+
     if provider == "elevenlabs":
         from elevenlabs.client import ElevenLabs
         api_key = elevenlabs_api_key or os.environ.get("ELEVENLABS_API_KEY")

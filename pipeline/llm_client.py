@@ -129,6 +129,7 @@ _PROVIDER_ENV_KEY = {
     "together":   "TOGETHER_API_KEY",
     "openai":     "OPENAI_API_KEY",
     "elevenlabs": "ELEVENLABS_API_KEY",
+    # Local providers (e.g. TTS "voxcpm") need no key and are absent here.
 }
 
 
@@ -147,7 +148,9 @@ def required_env_keys(cfg: dict[str, Any]) -> set[str]:
         tts_provider = "together"
     if tts_provider == "cartesia":  # legacy alias
         tts_provider = "together"
-    keys.add(_PROVIDER_ENV_KEY[tts_provider])
+    tts_key = _PROVIDER_ENV_KEY.get(tts_provider)
+    if tts_key:  # a local backend (voxcpm) runs without an API key
+        keys.add(tts_key)
 
     return keys
 

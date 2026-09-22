@@ -1,0 +1,16 @@
+# Example override — local TTS with OpenBMB VoxCPM, hosted Together for the
+# rest of the stack. No TTS API key required: the model runs on this machine,
+# so TTS costs nothing and works offline once the weights are cached.
+#
+# Setup:  pip install voxcpm               (in a uv checkout: uv pip install voxcpm)
+# Load:   uv run main.py in.mp4 out.mp4 --language Chinese --config config/voxcpm.yaml
+
+models:
+  tts:
+    provider: voxcpm
+    model: openbmb/VoxCPM2     # any VoxCPM checkpoint on HuggingFace
+
+tts:
+  voxcpm:
+    device: null               # auto-detect: cuda → mps → cpu
+    # reference_wav: /path/to/my_voice.wav   # clone this voice instead of designing one

@@ -9,7 +9,7 @@ authors = [
     { name = "Shang Zhu" },
     { name = "Qinghong Lin" },
 ]
-keywords = ["video", "translation", "dubbing", "tts", "whisper", "subtitles", "together-ai", "elevenlabs"]
+keywords = ["video", "translation", "dubbing", "tts", "whisper", "subtitles", "together-ai", "elevenlabs", "voxcpm"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: End Users/Desktop",
